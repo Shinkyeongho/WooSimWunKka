@@ -3,7 +3,7 @@ import string
 
 from django.db import models
 
-from .progression import level_for_calories
+from .room.progression import level_for_calories
 
 
 def generate_friend_code():

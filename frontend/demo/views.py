@@ -8,19 +8,10 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .demo_catalog import SPORTS, select_demo_facilities
+from ..common.responses import json_error
+from .catalog import SPORTS, select_demo_facilities
 from .forms import ProfileStartForm
-
-PROFILE_SESSION_KEY = "usimunkka_profile"
-
-
-def get_saved_profile(request):
-    """세션 프로필을 다시 검사해 유효한 세 필드만 돌려줍니다."""
-    raw = request.session.get(PROFILE_SESSION_KEY)
-    if not isinstance(raw, dict):
-        return None
-    form = ProfileStartForm(raw)
-    return dict(form.cleaned_data) if form.is_valid() else None
+from .profile import get_saved_profile
 
 
 def validate_conditions(data):
@@ -73,17 +64,11 @@ def validate_conditions(data):
 def demo_recommendations(request):
     # 실서비스로 오인하지 않도록 DEBUG=False에서는 비활성화합니다.
     if not settings.DEBUG:
-        return JsonResponse(
-            {"error": "개발용 추천 API는 운영 환경에서 사용할 수 없습니다."},
-            status=404,
-        )
+        return json_error("개발용 추천 API는 운영 환경에서 사용할 수 없습니다.", 404)
 
     profile = get_saved_profile(request)
     if profile is None:
-        return JsonResponse(
-            {"error": "프로필을 먼저 입력하거나 다시 저장해주세요."},
-            status=401,
-        )
+        return json_error("프로필을 먼저 입력하거나 다시 저장해주세요.", 401)
 
     try:
         if request.content_type != "application/json":
@@ -93,7 +78,7 @@ def demo_recommendations(request):
         data = json.loads(request.body.decode("utf-8"))
         conditions = validate_conditions(data)
     except (ValueError, UnicodeDecodeError) as exc:
-        return JsonResponse({"error": str(exc)}, status=400)
+        return json_error(str(exc), 400)
 
     # 핵심: 브라우저가 보낸 city/age_group/nickname은 추천 기준으로 쓰지 않습니다.
     # 서버 세션에 저장된 사용자 프로필을 기준으로 필터링합니다.

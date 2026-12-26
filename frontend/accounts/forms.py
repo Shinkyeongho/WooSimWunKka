@@ -1,8 +1,9 @@
+"""회원가입과 로그인 입력 확인."""
 import re
 
 from django import forms
 
-from .models import Member
+from ..models import Member
 
 
 class SignupForm(forms.Form):

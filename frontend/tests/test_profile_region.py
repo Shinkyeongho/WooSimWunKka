@@ -3,8 +3,8 @@ import json
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from .forms import ProfileStartForm
-from .profile_demo import PROFILE_SESSION_KEY
+from frontend.demo.forms import ProfileStartForm
+from frontend.demo.profile import PROFILE_SESSION_KEY
 
 
 @override_settings(DEBUG=True)
