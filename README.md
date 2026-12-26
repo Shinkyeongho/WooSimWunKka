@@ -20,7 +20,7 @@
 > | 구분 | 범위 | 내용 |
 > | --- | --- | --- |
 > | 팀 프로젝트 | [`89c155f`](https://github.com/Shinkyeongho/WooSimWunKka/tree/89c155f)까지 | 4명이 함께 만든 우심운까. 원본은 [팀 저장소](https://github.com/2nd-MLOps-engineer/hkjfduhalihufsduahufahoiuw)이고, 위 서비스에는 이 리팩토링이 들어 있지 않습니다. |
-> | 신경호의 리팩토링 | [그 뒤의 변경](https://github.com/Shinkyeongho/WooSimWunKka/compare/89c155f...main) | 서버, 화면, 데이터 파이프라인 코드의 [구조 정리와 자동 시험](docs/refactoring.md). 화면과 API 동작은 바꾸지 않았습니다. |
+> | 신경호의 리팩토링 | [그 뒤의 변경](https://github.com/Shinkyeongho/WooSimWunKka/compare/89c155f...main) | 서버, 화면, 데이터 파이프라인 코드의 [구조 정리와 자동 시험](docs/refactoring.md), 그리고 [문제 8가지 수정](docs/refactoring.md#확인하다-찾아-고친-문제). 구조를 정리할 때는 화면과 API 동작을 바꾸지 않았고, 문제는 따로 고쳤습니다. |
 
 ## 목차
 
@@ -469,10 +469,11 @@ Supabase DB 전체 적재 현황은 다음과 같습니다. 행 수는 README에
 |---|---|---|
 | `ok` | 공지 문구를 찾음 | 추천 카드에 운영 공지 표시 |
 | `no_homepage` / `no_public_page` | 공개 페이지가 없음 | 확인 필요 |
-| `blocked_by_robots` | 사이트가 자동 접근을 허용하지 않음 | 접근하지 않고 확인 필요 |
+| `blocked_by_robots` | 사이트가 자동 접근을 허용하지 않음 (카카오맵 포함) | 접근하지 않고 확인 필요 |
 | `request_failed` / `crawl_failed` | 페이지 요청 실패 | 시설은 유지, 확인 필요 |
 
 > - 5개 시설을 **동시에** 확인해 기다리는 시간을 줄였습니다.
+> - 카카오맵의 장소 페이지는 자동 수집을 허용하지 않아 읽지 않습니다. 홈페이지 주소가 없는 시설은 `확인 필요`로 남습니다. ([확인이 되는 범위](docs/refactoring.md#휴무-확인이-되는-범위))
 > - 크롤링 결과는 **그 요청에만 사용하고 DB에 저장하지 않습니다.**
 > - 문구 추출 방식이라 "영업 여부를 완벽하게 판별"하기보다 **"공지를 확인해 헛걸음 가능성을 줄인다"** 가 정확한 설명입니다.
 
