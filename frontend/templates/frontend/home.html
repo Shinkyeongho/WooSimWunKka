@@ -344,5 +344,5 @@
 {% endblock %}
 {% block extra_js %}
 {{ initial_recommendations|json_script:"initialRecommendations" }}
-<script src="{% static 'assets/js/home.js' %}?v=20260929-1730"></script>
+<script type="module" src="{% static 'assets/js/pages/home.js' %}?v=20261226"></script>
 {% endblock %}

@@ -17,4 +17,4 @@
     <div class="signup-field"><label for="address">주소</label><input id="address" name="address" type="text" maxlength="200" value="{{ form.address.value|default:'' }}" placeholder="예: 서울특별시 관악구" required>{% for error in form.address.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
     <button class="signup-submit" type="submit">회원가입 완료</button>
   </form><a class="signup-back" href="{% url 'welcome' %}">← 시작 화면으로</a>
-</section></main><script src="{% static 'assets/js/signup.js' %}"></script></body></html>
+</section></main><script type="module" src="{% static 'assets/js/pages/signup.js' %}?v=20261226"></script></body></html>
