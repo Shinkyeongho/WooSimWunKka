@@ -1,7 +1,7 @@
 /** 소품을 끌거나 방향키로 옮긴다. 위치는 방 크기에 대한 비율(%)로 저장한다. */
 import { $ } from "../core/dom.js";
 import { page } from "../core/page.js";
-import { forgetLayout, saveLayout, savedLayout } from "./saved_room.js";
+import { saveLayout, savedLayout } from "./saved_room.js";
 import { isHidden, roomItems } from "./scene.js";
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -84,6 +84,6 @@ export const startArranging = () => {
   });
   $("#resetRoomLayout").addEventListener("click", () => {
     roomItems.forEach(item => place(item, defaultPosition(item)));
-    forgetLayout();
+    savePositions();
   });
 };

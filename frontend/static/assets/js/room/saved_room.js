@@ -40,8 +40,6 @@ export const saveLayout = layout => {
   sendToServer();
 };
 
-export const forgetLayout = () => localStorage.removeItem(LAYOUT_KEY);
-
 /** 레벨을 초기화하면 스킨도 기본 캐릭터로 돌아간다. */
 export const forgetRoom = () => {
   state.characterSkin = DEFAULT_SKIN;

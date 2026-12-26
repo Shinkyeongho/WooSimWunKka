@@ -85,3 +85,18 @@ class RoomPageTests(BrowserTestCase):
         page.click("#workoutLogForm button[type=submit]")
         expect(page.locator("#roomTotalCalories")).to_contain_text("5 kcal")
         expect(page.locator("#sportsRoom")).to_have_attribute("data-tone", "cream")
+
+    def test_layout_reset_survives_reload(self):
+        page = self.open_room()
+        lamp = page.locator("[data-room-item=finalLamp]")
+        start = lamp.get_attribute("data-x")
+        lamp.focus()
+        for _ in range(3):
+            with page.expect_response("**/api/room-state/"):
+                page.keyboard.press("Shift+ArrowRight")
+        self.assertNotEqual(lamp.get_attribute("data-x"), start)
+        with page.expect_response("**/api/room-state/"):
+            page.click("#resetRoomLayout")
+        page.reload()
+        page.wait_for_selector("#spotlightTags span")
+        expect(lamp).to_have_attribute("data-x", start)
