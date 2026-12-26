@@ -100,3 +100,16 @@ class RoomPageTests(BrowserTestCase):
         page.reload()
         page.wait_for_selector("#spotlightTags span")
         expect(lamp).to_have_attribute("data-x", start)
+
+
+class FriendsPageTests(BrowserTestCase):
+    def test_refusal_reason_stays(self):
+        friend = make_member("만렙")
+        friend.friend_code = "USIM-CCCCCC"
+        friend.save()
+        page = self.open("friends", ready=".friend-empty-copy")
+        for message in ("친구 요청을 보냈어요", "이미"):
+            page.fill("#friendCodeInput", friend.friend_code)
+            page.click("#friendLookupButton")
+            page.click("#friendAddButton")
+            expect(page.locator("#friendAddFeedback")).to_contain_text(message)

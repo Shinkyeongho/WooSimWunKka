@@ -81,9 +81,9 @@ const sendRequest = async friend => {
     addButton.disabled = true;
     tellAbout(friend.nickname, "님에게 친구 요청을 보냈어요. 상대가 승인하면 친구 목록에 보여요.");
   } catch (error) {
-    tell(error.message);
     if (error.payload?.friends) showFriends(error.payload.friends);
     showProfile(friend);
+    tell(error.message);
   }
 };
 
