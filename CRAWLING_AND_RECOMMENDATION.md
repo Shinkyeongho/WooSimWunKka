@@ -33,7 +33,7 @@ facility_processed의 빈 필드 조회
 
 ## 2. 추천 코드
 
-추천 핵심 코드는 [recommendation_service.py](frontend/recommendation_service.py)의 `make_recommendations()`입니다.
+추천 핵심 코드는 [recommendation/service.py](frontend/recommendation/service.py)의 `make_recommendations()`입니다.
 
 ```text
 PostgreSQL 시설 조회
@@ -45,12 +45,12 @@ PostgreSQL 시설 조회
 → 점수순·거리순 추천
 ```
 
-웹 요청 연결부는 [live_recommendations.py](frontend/live_recommendations.py)입니다.
+웹 요청 연결부는 [recommendation/views.py](frontend/recommendation/views.py)입니다.
 
 ## 3. 추천 시점의 최신 휴무 확인
 
-추천 결과 상위 후보는 [recommendation_service.py](frontend/recommendation_service.py)의
-`_attach_live_operation_evidence()`가 추천 요청마다 공개 운영정보를 다시 확인합니다.
+추천 결과 상위 후보는 [recommendation/operation.py](frontend/recommendation/operation.py)의
+`attach_live_operation()`이 추천 요청마다 공개 운영정보를 다시 확인합니다.
 
 ```text
 추천 후보 계산

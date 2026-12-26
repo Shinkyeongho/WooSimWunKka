@@ -15,6 +15,13 @@
 
 </div>
 
+> **팀 프로젝트에 신경호의 리팩토링을 더한 저장소입니다.**
+>
+> | 구분 | 범위 | 내용 |
+> | --- | --- | --- |
+> | 팀 프로젝트 | [`89c155f`](https://github.com/Shinkyeongho/WooSimWunKka/tree/89c155f)까지 | 4명이 함께 만든 우심운까. 원본은 [팀 저장소](https://github.com/2nd-MLOps-engineer/hkjfduhalihufsduahufahoiuw)이고, 위 서비스에는 이 리팩토링이 들어 있지 않습니다. |
+> | 신경호의 리팩토링 | [그 뒤의 변경](https://github.com/Shinkyeongho/WooSimWunKka/compare/89c155f...main) | 서버, 화면, 데이터 파이프라인 코드의 [구조 정리와 자동 시험](docs/refactoring.md). 화면과 API 동작은 바꾸지 않았습니다. |
+
 ## 목차
 
 0. [한눈에 보기](#-한눈에-보기)
@@ -419,7 +426,7 @@ Supabase DB 전체 적재 현황은 다음과 같습니다. 행 수는 README에
 
 ![같은 두 시설, 날씨에 따라 순위가 바뀝니다](docs/images/slides/04-score.png)
 
-<sub>코드: [`frontend/recommendation_service.py`](frontend/recommendation_service.py) · `make_recommendations`</sub>
+<sub>코드: [`recommendation/service.py`](frontend/recommendation/service.py) `make_recommendations` · 점수 규칙 [`recommendation/scoring.py`](frontend/recommendation/scoring.py)</sub>
 
 ### 7-2. 데이터 파이프라인
 
@@ -471,7 +478,7 @@ Supabase DB 전체 적재 현황은 다음과 같습니다. 행 수는 README에
 
 ![오늘 문 열었나?는 API에 없어서 직접 확인합니다](docs/images/slides/06-crawling.png)
 
-<sub>코드: [`frontend/recommendation_service.py`](frontend/recommendation_service.py) `_attach_live_operation_evidence` · [`frontend/collector.py`](frontend/collector.py) `web_evidence`</sub>
+<sub>코드: [`recommendation/operation.py`](frontend/recommendation/operation.py) `attach_live_operation` · [`public_data/web_pages.py`](frontend/public_data/web_pages.py) `web_evidence`</sub>
 
 ### 7-4. 예외 처리
 
@@ -548,7 +555,7 @@ Supabase DB 전체 적재 현황은 다음과 같습니다. 행 수는 README에
 - 극단적인 다이어트 방법을 권하지 않습니다.
 - **OpenAI API 키는 서버에만 있고**, 브라우저에는 절대 전달되지 않습니다.
 
-<sub>코드: [`frontend/chatbot_service.py`](frontend/chatbot_service.py)</sub>
+<sub>코드: [`chatbot/service.py`](frontend/chatbot/service.py) · OpenAI 호출 [`chatbot/client.py`](frontend/chatbot/client.py)</sub>
 
 ### 7-6. 운동 기록 · 레벨업 · 운동방 보상
 
@@ -589,7 +596,7 @@ Supabase DB 전체 적재 현황은 다음과 같습니다. 행 수는 README에
 | :---: | :---: | :---: |
 | <img src="frontend/static/assets/images/dragon/egg.png" width="110" alt="알" /> | <img src="frontend/static/assets/images/dragon/baby.png" width="110" alt="아기 용" /> | <img src="frontend/static/assets/images/dragon/dragon.png" width="110" alt="성장한 용" /> |
 
-<sub>코드: [`frontend/progression.py`](frontend/progression.py) · [`frontend/dragon.py`](frontend/dragon.py)</sub>
+<sub>코드: [`room/progression.py`](frontend/room/progression.py) · [`room/dragon.py`](frontend/room/dragon.py)</sub>
 
 ### 7-7. 친구 방문
 
@@ -829,8 +836,8 @@ AI 코치는 1,389,228건을 그대로 모델에 전달하지 않습니다. 질�
 <summary><strong>🛠️ 로컬 실행 방법 (개발자용) 펼쳐보기</strong></summary>
 
 ```bash
-git clone https://github.com/2nd-MLOps-engineer/hkjfduhalihufsduahufahoiuw.git
-cd hkjfduhalihufsduahufahoiuw
+git clone https://github.com/Shinkyeongho/WooSimWunKka.git
+cd WooSimWunKka
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # API 키와 Supabase PostgreSQL 연결용 DATABASE_URL 입력
