@@ -42,8 +42,4 @@ jobs:
       - name: 화면 스크립트 문법 확인
         run: find frontend/static/assets/js -name '*.js' -print0 | xargs -0 -I{} sh -c 'node --check --input-type=module < "{}" || { echo "{}"; exit 255; }'
       - name: 시험
-        run: python manage.py test frontend --exclude-tag=profile_demo
-      # 개발용 데모 추천의 시험 15개 중 9개는 리팩토링 전부터 실패했다. 이유는 docs/refactoring.md에 있다.
-      - name: 데모 추천 시험 (실패해도 계속)
-        continue-on-error: true
-        run: python manage.py test frontend --tag=profile_demo
+        run: python manage.py test frontend

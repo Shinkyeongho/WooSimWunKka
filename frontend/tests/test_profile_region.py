@@ -1,16 +1,15 @@
 import json
 
-from django.test import Client, TestCase, override_settings, tag
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from frontend.demo.forms import ProfileStartForm
 from frontend.demo.profile import PROFILE_SESSION_KEY
 
 
-@tag("profile_demo")
 @override_settings(DEBUG=True)
 class ProfileRegionTests(TestCase):
-    def save_profile(self, city="서울특별시", age_group="20s"):
+    def save_profile(self, city="서울특별시 관악구", age_group="20대"):
         session = self.client.session
         session[PROFILE_SESSION_KEY] = {
             "nickname": "운동하는감자",
@@ -44,22 +43,22 @@ class ProfileRegionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         rows = response.json()["recommendations"]
         self.assertTrue(rows)
-        self.assertTrue(all(row["city"] == "서울특별시" for row in rows))
+        self.assertTrue(all(row["city"] == "서울특별시 관악구" for row in rows))
 
     def test_request_cannot_override_session_city_or_age(self):
         self.save_profile()
-        data = self.post_demo(city="부산광역시", age_group="60_plus").json()
-        self.assertEqual(data["applied_profile"]["city"], "서울특별시")
-        self.assertEqual(data["applied_profile"]["age_group"], "20s")
+        data = self.post_demo(city="부산광역시 해운대구", age_group="60대 이상").json()
+        self.assertEqual(data["applied_profile"]["city"], "서울특별시 관악구")
+        self.assertEqual(data["applied_profile"]["age_group"], "20대")
         self.assertNotIn(105, [row["facility_id"] for row in data["recommendations"]])
 
     def test_profile_change_applies_to_next_request(self):
-        self.save_profile("서울특별시")
+        self.save_profile("서울특별시 관악구")
         self.post_demo()
-        self.save_profile("부산광역시")
+        self.save_profile("부산광역시 해운대구")
         rows = self.post_demo().json()["recommendations"]
         self.assertTrue(rows)
-        self.assertTrue(all(row["city"] == "부산광역시" for row in rows))
+        self.assertTrue(all(row["city"] == "부산광역시 해운대구" for row in rows))
 
     def test_unknown_city_does_not_fall_back_to_another_city(self):
         self.save_profile("강원특별자치도 속초시")
@@ -72,7 +71,7 @@ class ProfileRegionTests(TestCase):
         self.assertTrue(all(row["sport"] == "SWIMMING" for row in rows))
 
     def test_age_filters_only_declared_sample_programs(self):
-        self.save_profile(age_group="60_plus")
+        self.save_profile(age_group="60대 이상")
         rows = self.post_demo(sports=["BADMINTON"]).json()["recommendations"]
         self.assertEqual({row["facility_id"] for row in rows}, {103, 105})
 
@@ -95,14 +94,14 @@ class ProfileRegionTests(TestCase):
 
     def test_seoul_alias(self):
         form = ProfileStartForm({
-            "nickname": "운동하는감자", "age_group": "20s", "city": "서울",
+            "nickname": "운동하는감자", "age_group": "20대", "city": "서울 관악구",
         })
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.cleaned_data["city"], "서울특별시")
+        self.assertEqual(form.cleaned_data["city"], "서울특별시 관악구")
 
     def test_ambiguous_gwangju_is_not_guessed(self):
         form = ProfileStartForm({
-            "nickname": "운동하는감자", "age_group": "20s", "city": "광주시",
+            "nickname": "운동하는감자", "age_group": "20대", "city": "광주시",
         })
         self.assertFalse(form.is_valid())
         self.assertIn("city", form.errors)

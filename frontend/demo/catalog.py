@@ -1,19 +1,21 @@
 """지역 연결 테스트만을 위한 가상 시설 목록. 실제 시설/공공데이터가 아닙니다."""
 from copy import deepcopy
 
-AGE_GROUPS = ("10s", "20s", "30s", "40s", "50s", "60_plus")
+from .forms import ProfileStartForm
+
+AGE_GROUPS = tuple(value for value, _ in ProfileStartForm.AGE_GROUP_CHOICES)
 SPORTS = ("RUNNING", "SWIMMING", "BADMINTON")
 
 # sample_id, city, fictional facility name, sport, fictional program, permitted groups
 _ROWS = [
-    (101, "서울특별시", "[샘플] 서울 러닝공원", "RUNNING", "전 연령대 러닝 예시", AGE_GROUPS),
-    (102, "서울특별시", "[샘플] 서울 수영센터", "SWIMMING", "전 연령대 수영 예시", AGE_GROUPS),
-    (103, "서울특별시", "[샘플] 서울 체육관", "BADMINTON", "전 연령대 배드민턴 예시", AGE_GROUPS),
-    (104, "서울특별시", "[샘플] 서울 청소년 운동장", "RUNNING", "10대 대상 프로그램 예시", ("10s",)),
-    (105, "서울특별시", "[샘플] 서울 생활체육관", "BADMINTON", "60대 이상 대상 프로그램 예시", ("60_plus",)),
-    (201, "부산광역시", "[샘플] 부산 러닝공원", "RUNNING", "전 연령대 러닝 예시", AGE_GROUPS),
-    (202, "부산광역시", "[샘플] 부산 수영센터", "SWIMMING", "전 연령대 수영 예시", AGE_GROUPS),
-    (203, "부산광역시", "[샘플] 부산 체육관", "BADMINTON", "전 연령대 배드민턴 예시", AGE_GROUPS),
+    (101, "서울특별시 관악구", "[샘플] 서울 러닝공원", "RUNNING", "전 연령대 러닝 예시", AGE_GROUPS),
+    (102, "서울특별시 관악구", "[샘플] 서울 수영센터", "SWIMMING", "전 연령대 수영 예시", AGE_GROUPS),
+    (103, "서울특별시 관악구", "[샘플] 서울 체육관", "BADMINTON", "전 연령대 배드민턴 예시", AGE_GROUPS),
+    (104, "서울특별시 관악구", "[샘플] 서울 청소년 운동장", "RUNNING", "10대 대상 프로그램 예시", ("10대",)),
+    (105, "서울특별시 관악구", "[샘플] 서울 생활체육관", "BADMINTON", "60대 이상 대상 프로그램 예시", ("60대 이상",)),
+    (201, "부산광역시 해운대구", "[샘플] 부산 러닝공원", "RUNNING", "전 연령대 러닝 예시", AGE_GROUPS),
+    (202, "부산광역시 해운대구", "[샘플] 부산 수영센터", "SWIMMING", "전 연령대 수영 예시", AGE_GROUPS),
+    (203, "부산광역시 해운대구", "[샘플] 부산 체육관", "BADMINTON", "전 연령대 배드민턴 예시", AGE_GROUPS),
     (301, "경기도 수원시", "[샘플] 수원 러닝공원", "RUNNING", "전 연령대 러닝 예시", AGE_GROUPS),
     (302, "경기도 수원시", "[샘플] 수원 수영센터", "SWIMMING", "전 연령대 수영 예시", AGE_GROUPS),
     (303, "경기도 수원시", "[샘플] 수원 체육관", "BADMINTON", "전 연령대 배드민턴 예시", AGE_GROUPS),

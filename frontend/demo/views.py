@@ -89,7 +89,7 @@ def demo_recommendations(request):
         "generated_at": timezone.now().isoformat(),
         "applied_profile": {
             **profile,
-            "age_label": dict(ProfileStartForm.AGE_CHOICES)[profile["age_group"]],
+            "age_label": dict(ProfileStartForm.AGE_GROUP_CHOICES)[profile["age_group"]],
         },
         "conditions": conditions,
         "recommendations": recommendations,
