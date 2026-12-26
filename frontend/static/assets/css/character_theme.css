@@ -661,6 +661,9 @@ body{
 .character-home .friend-note-head{
   background:#fff7ea!important;
 }
+/* 바탕이 밝아져서 제목과 안내 글씨는 어둡게 한다. */
+.character-home .room-titlebar{color:#24362f}
+.character-home .room-titlebar small{color:#6b6355}
 
 .character-home .room-edit-button,
 .character-home .primary-move-link{

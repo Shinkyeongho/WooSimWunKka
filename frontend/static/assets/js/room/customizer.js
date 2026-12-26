@@ -6,9 +6,10 @@ import { showRoom } from "./scene.js";
 import { DEFAULT_SKIN, isSkinUnlocked } from "./skins.js";
 
 const backdrop = $("#customizerBackdrop");
-const toneElements = $$("[data-tone]"); // 색 버튼 세 개와, 지금 색을 가진 방(#sportsRoom)
+// 방(#sportsRoom)도 지금 색과 스킨을 같은 속성에 갖고 있어서 버튼만 고른다.
+const toneButtons = $$("button[data-tone]");
 const itemButtons = $$("[data-toggle-item], [data-special-item]");
-const skinElements = () => $$("[data-character-skin]"); // 스킨 버튼과, 지금 스킨을 가진 방
+const skinButtons = $$("button[data-character-skin]");
 let draft = savedRoom();
 
 const itemOf = button => button.dataset.toggleItem || button.dataset.specialItem;
@@ -36,9 +37,9 @@ const showItemButton = button => {
 
 /** 임시 상태를 버튼과 방에 보여준다. */
 export const refreshCustomizer = () => {
-  toneElements.forEach(element => element.classList.toggle("is-selected", element.dataset.tone === draft.tone));
+  toneButtons.forEach(button => button.classList.toggle("is-selected", button.dataset.tone === draft.tone));
   itemButtons.forEach(showItemButton);
-  skinElements().forEach(showSkin);
+  skinButtons.forEach(showSkin);
   showRoom(draft);
 };
 
@@ -69,15 +70,15 @@ const save = () => {
 };
 
 const wireChoices = () => {
-  toneElements.forEach(element => element.addEventListener("click", () => {
-    draft.tone = element.dataset.tone;
+  toneButtons.forEach(button => button.addEventListener("click", () => {
+    draft.tone = button.dataset.tone;
     refreshCustomizer();
   }));
   itemButtons.forEach(button => button.addEventListener("click", () => {
     draft.visible[itemOf(button)] = !isShown(itemOf(button));
     refreshCustomizer();
   }));
-  skinElements().forEach(button => button.addEventListener("click", () => {
+  skinButtons.forEach(button => button.addEventListener("click", () => {
     if (!isSkinUnlocked(button.dataset.characterSkin)) {
       setText("#customizerSaveMessage", `ROOM LV.${button.dataset.unlockLevel}에서 열리는 캐릭터예요.`);
       return;

@@ -71,3 +71,7 @@ class RoomPageTests(BrowserTestCase):
         expect(page.locator("#homeTalkList span")).to_have_text(text)
         expect(page.locator("#spotlightTags span")).to_have_text(FACILITY["reasons"][0])
         self.assertIsNone(page.evaluate("window.hacked ?? null"))
+
+    def test_room_guide_stays(self):
+        page = self.open_room()
+        expect(page.locator(".room-title-copy small")).to_contain_text("마우스로 드래그해서")
