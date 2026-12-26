@@ -42,7 +42,6 @@ class RecommendationFlowTests(TestCase):
             patch("frontend.recommendation.service.environment_for_region", return_value=environment),
             patch("frontend.recommendation.service.region_coordinate", return_value=GWANAK),
             patch("frontend.recommendation.service.region_for_coordinate", return_value=("서울특별시", "관악구")),
-            patch("frontend.recommendation.operation._kakao_page", return_value=""),
         ):
             return make_recommendations("서울특별시 관악구", set(sports), **options)
 
@@ -66,6 +65,23 @@ class RecommendationFlowTests(TestCase):
         self.assertEqual(round(total), row["score"])
         self.assertIn("관악구 시설 DB 일치", row["reasons"])
         self.assertEqual(row["travel_time"], 2)
+
+    def test_homepage_of_a_db_facility_is_checked(self):
+        """시설을 찾은 단계에서 알게 된 홈페이지가 운영 확인 단계까지 전달된다."""
+        facility = {
+            "facility_name": "홈페이지가 있는 체육관", "facility_type": "체육관", "address": "", "city": "서울특별시",
+            "district": "관악구", "latitude": GWANAK[0], "longitude": GWANAK[1], "homepage": "https://gym.example.kr",
+            "source": "DB", "operation_notice": "",
+        }
+        evidence = {"status": "ok", "evidence": ["오늘 휴관입니다"]}
+        with (
+            patch("frontend.recommendation.service.facilities_for_region", return_value=[facility]),
+            patch("frontend.recommendation.operation.web_evidence", return_value=evidence) as check,
+        ):
+            row = self.recommend()["recommendations"][0]
+        self.assertEqual(check.call_args.args[0], "https://gym.example.kr")
+        self.assertEqual(row["operation_notice"], "오늘 휴관입니다")
+        self.assertLess(row["score_breakdown"]["operation"], 0)
 
     def test_kakao_fallback_only_when_no_facility_matches(self):
         place = {

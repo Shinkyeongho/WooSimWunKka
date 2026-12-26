@@ -100,7 +100,10 @@ def _from_facility(facility: dict, search: Search) -> dict | None:
         *search.environment_reasons(),
         *(["시설 운영·휴무 공지 확인"] if notice else []),
     ]
-    return _row(facility, search, sport, distance, score, reasons, operation_notice=notice)
+    return _row(
+        facility, search, sport, distance, score, reasons,
+        homepage=facility.get("homepage", ""), operation_notice=notice,
+    )
 
 
 def _from_fallback(facility: dict, search: Search) -> dict | None:

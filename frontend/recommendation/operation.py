@@ -2,36 +2,21 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 
-import requests
-
-from ..public_data.kakao import KEYWORD, kakao_documents, kakao_key
-from ..public_data.web_pages import web_evidence
+from ..public_data.web_pages import COLLECTOR, web_evidence
 
 MAX_WORKERS = 5
+READER = replace(COLLECTOR, timeout=3)  # 사용자가 추천을 기다리는 동안 읽으므로 오래 기다리지 않는다
 CLOSED_TODAY_WORDS = ("오늘 휴무", "금일 휴무", "오늘 휴관", "임시 휴관")
 CLOSED_TODAY_PENALTY = 25
-
-
-def _kakao_page(row: dict) -> str:
-    """시설 이름과 주소로 카카오맵 장소 페이지를 찾는다."""
-    key = kakao_key()
-    name = str(row.get("facility_name") or "").strip()
-    address = str(row.get("address") or "").strip()
-    if not key or not name:
-        return ""
-    try:
-        documents = kakao_documents(KEYWORD, {"query": f"{name} {address}".strip(), "size": 1}, key=key, timeout=3)
-        return documents[0].get("place_url", "") if documents else ""
-    except (ValueError, TypeError, requests.RequestException):
-        return ""
 
 
 def _evidence(row: dict) -> dict:
     """어떤 오류가 나도 추천은 계속되어야 하므로 실패도 상태로 돌려준다."""
     try:
-        url = str(row.get("homepage") or "").strip() or _kakao_page(row)
-        return web_evidence(url) if url else {"status": "no_public_page"}
+        url = str(row.get("homepage") or "").strip()
+        return web_evidence(url, READER) if url else {"status": "no_public_page"}
     except Exception:
         return {"status": "crawl_failed"}
 

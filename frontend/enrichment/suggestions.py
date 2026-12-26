@@ -6,7 +6,7 @@ import urllib.parse
 import requests
 
 from ..public_data.kakao import KEYWORD, kakao_documents
-from ..public_data.web_pages import PageReader, allowed_by_robots, read_notices
+from ..public_data.web_pages import PageReader, may_read, read_notices
 
 READER = PageReader(
     user_agent="ActivityDataCollector/0.2 (+facility-enrichment-report)",
@@ -47,13 +47,13 @@ def find_place(name: str, address: str, key: str) -> dict:
 
 
 def page_evidence(url: str) -> dict:
-    """robots.txt를 확인한 뒤 공개 페이지에서 운영 관련 문구만 추출한다."""
+    """읽어도 되는 페이지인지 확인한 뒤 운영 관련 문구만 추출한다."""
     if not url:
         return {"status": "no_url", "evidence": []}
     if urllib.parse.urlparse(url).scheme not in {"http", "https"}:
         return {"status": "invalid_url", "evidence": []}
     try:
-        if not allowed_by_robots(url, READER.user_agent):
+        if not may_read(url, READER):
             return {"status": "blocked_by_robots", "url": url, "evidence": []}
         return read_notices(url, READER)
     except requests.RequestException as exc:
