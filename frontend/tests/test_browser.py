@@ -113,3 +113,27 @@ class FriendsPageTests(BrowserTestCase):
             page.click("#friendLookupButton")
             page.click("#friendAddButton")
             expect(page.locator("#friendAddFeedback")).to_contain_text(message)
+
+
+class CoachPanelTests(BrowserTestCase):
+    def panel_after(self, *widths):
+        """첫 폭에서 우심이 대화창을 연 뒤 창의 폭을 한 번에 바꾸고, 대화창이 놓인 자리를 돌려준다."""
+        page = self.open("friends", ready=".friend-empty-copy")
+        for index, width in enumerate(widths):
+            page.set_viewport_size({"width": width, "height": 1000})
+            if index == 0:
+                page.click("#usimChatLauncher")
+            # 자리는 화면을 그릴 때 정해지므로 두 번 그릴 때까지 기다린다.
+            page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        return page.locator("#usimChatPanel").bounding_box()
+
+    def test_panel_opened_wide_fits_after_narrowing(self):
+        panel = self.panel_after(2560, 500)
+        self.assertGreaterEqual(panel["x"], 0)
+        self.assertEqual(panel, self.panel_after(500))
+
+    def test_panel_opened_narrow_fills_after_widening(self):
+        widened, opened_wide = self.panel_after(500, 2560), self.panel_after(2560)
+        # 높이는 살짝 움직이는 우심이의 머리에 맞추므로 1px쯤 달라질 수 있어 가로만 본다.
+        for side in ("x", "width"):
+            self.assertEqual(widened[side], opened_wide[side])

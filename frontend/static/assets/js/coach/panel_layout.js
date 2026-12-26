@@ -7,6 +7,8 @@ const PAGE_GAP = 3;
 const SCROLLBAR_GAP = 1;
 const CHARACTER_GAP = 16;
 const MIN_PANEL_WIDTH = 230;
+// 좁은 화면은 CSS의 우측 고정 배치를 쓴다. 넓은 화면에서 계산해 둔 크기도 함께 지운다.
+const CSS_PLACE = { left: "", right: "", top: "", bottom: "", width: "", maxWidth: "", height: "" };
 
 const panel = $("#usimChatPanel");
 const launcher = $("#usimChatLauncher");
@@ -52,7 +54,6 @@ const placeBesideShell = () => {
 export const placePanel = () => {
   if (panel.hidden) return;
   if (isDockMoved()) placeBesideDock();
-  // 모바일/좁은 화면에서는 CSS의 우측 고정 배치를 쓴다.
-  else if (window.innerWidth <= NARROW_WINDOW) Object.assign(panel.style, { left: "", right: "", top: "", bottom: "" });
+  else if (window.innerWidth <= NARROW_WINDOW) Object.assign(panel.style, CSS_PLACE);
   else placeBesideShell();
 };
