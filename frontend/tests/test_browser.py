@@ -75,3 +75,13 @@ class RoomPageTests(BrowserTestCase):
     def test_room_guide_stays(self):
         page = self.open_room()
         expect(page.locator(".room-title-copy small")).to_contain_text("마우스로 드래그해서")
+
+    def test_cancelled_choices_do_not_come_back(self):
+        page = self.open_room()
+        page.click("#openCustomizer")
+        page.click("button[data-tone=sage]")
+        page.click("#closeCustomizer")
+        page.fill("#workoutCaloriesInput", "5")
+        page.click("#workoutLogForm button[type=submit]")
+        expect(page.locator("#roomTotalCalories")).to_contain_text("5 kcal")
+        expect(page.locator("#sportsRoom")).to_have_attribute("data-tone", "cream")

@@ -58,7 +58,8 @@ const open = () => {
 };
 
 const cancel = () => {
-  showRoom(savedRoom());
+  resetDraft();
+  showRoom(draft);
   setOpen(false);
 };
 
