@@ -20,7 +20,7 @@
 > | 구분 | 범위 | 내용 |
 > | --- | --- | --- |
 > | 팀 프로젝트 | [`89c155f`](https://github.com/Shinkyeongho/WooSimWunKka/tree/89c155f)까지 | 4명이 함께 만든 우심운까. 원본은 [팀 저장소](https://github.com/2nd-MLOps-engineer/hkjfduhalihufsduahufahoiuw)이고, 위 서비스에는 이 리팩토링이 들어 있지 않습니다. |
-> | 신경호의 리팩토링 | [그 뒤의 변경](https://github.com/Shinkyeongho/WooSimWunKka/compare/89c155f...main) | 서버, 화면, 데이터 파이프라인 코드의 [구조 정리와 자동 시험](docs/refactoring.md), 그리고 [문제 8가지 수정](docs/refactoring.md#확인하다-찾아-고친-문제). 구조를 정리할 때는 화면과 API 동작을 바꾸지 않았고, 문제는 따로 고쳤습니다. |
+> | 신경호의 리팩토링 | [그 뒤의 변경](https://github.com/Shinkyeongho/WooSimWunKka/compare/89c155f...main) | 서버, 화면, 데이터 파이프라인 코드의 [구조 정리와 자동 시험](docs/refactoring.md), 그리고 [문제 9가지 수정](docs/refactoring.md#확인하다-찾아-고친-문제). 구조를 정리할 때는 화면과 API 동작을 바꾸지 않았고, 문제는 따로 고쳤습니다. |
 
 ## 목차
 
