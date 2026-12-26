@@ -1,0 +1,73 @@
+"""실제 브라우저로 화면을 눌러 보는 시험. Playwright가 없으면 건너뛴다.
+
+준비: pip install -r requirements-test.txt && playwright install chromium
+"""
+import os
+from unittest import skipUnless
+from unittest.mock import patch
+
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.urls import reverse
+
+from frontend.models import FriendNote
+
+from .members import make_friends, make_member
+
+try:
+    from playwright.sync_api import expect, sync_playwright
+except ModuleNotFoundError:
+    sync_playwright = None
+
+FACILITY = {
+    "name": "시험 체육관", "sport": "fitness", "score": 80, "distance_km": 0.4, "travel_time": 8, "indoor": True,
+    "reasons": ["<img src=x onerror=window.hacked=1>"],
+}
+
+
+@skipUnless(sync_playwright, "Playwright가 있을 때만 확인한다")
+class BrowserTestCase(StaticLiveServerTestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Playwright는 이벤트 루프를 쓴다. 시험 코드가 같은 스레드에서 DB를 써도 되게 한다.
+        cls.enterClassContext(patch.dict(os.environ, DJANGO_ALLOW_ASYNC_UNSAFE="true"))
+        super().setUpClass()
+        playwright = cls.enterClassContext(sync_playwright())
+        cls.browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        # 시설·날씨 테이블이 없는 시험용 DB라서 추천은 정해진 결과로 바꾼다.
+        result = {"region": "", "environment": {}, "recommendations": [FACILITY]}
+        for module in ("pages.home_recommendations", "recommendation.views"):
+            self.enterContext(patch(f"frontend.{module}.make_recommendations", return_value=result))
+        self.me = make_member("달리는감자")
+
+    def open(self, name, ready):
+        """달리는감자로 로그인한 새 브라우저에서 화면을 열고, 마지막에 채워지는 ready가 보일 때까지 기다린다."""
+        session = self.client.session
+        session["member_id"] = self.me.pk
+        session.save()
+        context = self.browser.new_context(viewport={"width": 1440, "height": 1000})
+        self.addCleanup(context.close)
+        context.set_default_timeout(5000)
+        context.route(lambda url: not url.startswith(self.live_server_url), lambda route: route.abort())
+        context.add_cookies([{"name": "sessionid", "value": session.session_key, "url": self.live_server_url}])
+        page = context.new_page()
+        page.goto(self.live_server_url + reverse(name))
+        page.wait_for_selector(ready)
+        return page
+
+
+class RoomPageTests(BrowserTestCase):
+    def open_room(self):
+        return self.open("home", ready="#spotlightTags span")
+
+    def test_tags_in_a_note_are_shown_as_text(self):
+        text = "<img src=x onerror=window.hacked=1>"
+        friend = make_member("만렙")
+        make_friends(self.me, friend)
+        FriendNote.objects.create(author=friend, text=text)
+        page = self.open_room()
+        expect(page.locator("#homeTalkList span")).to_have_text(text)
+        expect(page.locator("#spotlightTags span")).to_have_text(FACILITY["reasons"][0])
+        self.assertIsNone(page.evaluate("window.hacked ?? null"))

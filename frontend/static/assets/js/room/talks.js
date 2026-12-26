@@ -1,5 +1,5 @@
 /** 운동방 아래의 친구 한마디. */
-import { $ } from "../core/dom.js";
+import { $, escapeHtml } from "../core/dom.js";
 import { postJson, requestJson } from "../core/http.js";
 import { page } from "../core/page.js";
 import { getTalks } from "../data/api.js";
@@ -8,7 +8,7 @@ const MAX_TALKS = 3;
 
 const showTalks = talks => {
   $("#homeTalkList").innerHTML = talks.slice(0, MAX_TALKS).map(talk => `
-      <div class="talk-row"><b>${talk.author}</b><span>${talk.text}</span><time>${talk.time}</time></div>
+      <div class="talk-row"><b>${escapeHtml(talk.author)}</b><span>${escapeHtml(talk.text)}</span><time>${escapeHtml(talk.time)}</time></div>
     `).join("");
 };
 

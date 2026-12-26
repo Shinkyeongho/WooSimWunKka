@@ -1,5 +1,5 @@
 /** 운동방의 "오늘은 ○○ 어때요?" 추천 한 곳. */
-import { $, setText } from "../core/dom.js";
+import { $, escapeHtml, setText } from "../core/dom.js";
 import { requestJson } from "../core/http.js";
 import { page } from "../core/page.js";
 import { getProfile } from "../data/api.js";
@@ -20,7 +20,7 @@ const show = ({ icon, sport, title, meta, tags }) => {
   setText("#spotlightSport", sportLabel(sport));
   setText("#spotlightTitle", title);
   setText("#spotlightMeta", `${sportLabel(sport)} · ${meta}`);
-  $("#spotlightTags").innerHTML = tags.map(tag => `<span>${tag}</span>`).join("");
+  $("#spotlightTags").innerHTML = tags.map(tag => `<span>${escapeHtml(tag)}</span>`).join("");
 };
 
 const showFacility = facility => {
