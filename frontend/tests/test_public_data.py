@@ -1,10 +1,13 @@
-"""외부 사이트에 보내는 요청: 읽어도 되는 페이지만 읽는지 확인한다."""
+"""외부 사이트에 보내는 요청: 읽어도 되는 페이지만 읽는지, 한국 시각으로 묻는지 확인한다."""
+import datetime as dt
 import io
+import os
 from unittest.mock import patch
 from urllib.error import HTTPError
 
 from django.test import SimpleTestCase
 
+from frontend.public_data import weather
 from frontend.public_data.web_pages import COLLECTOR, may_read, web_evidence
 
 HOMEPAGE = "https://gym.example.kr/notice"
@@ -33,3 +36,29 @@ class ReadPermissionTests(SimpleTestCase):
             with self.subTest(name), patch(f"{WEB_PAGES}.urllib.request.urlopen", side_effect=[answer]) as robots:
                 self.assertIs(may_read(HOMEPAGE, COLLECTOR), allowed)
                 self.assertEqual(robots.call_args.kwargs["timeout"], COLLECTOR.timeout)
+
+
+class WeatherTimeTests(SimpleTestCase):
+    def asked(self, utc):
+        """서버 시계가 이 UTC 시각일 때 초단기실황에 보낸 (날짜, 시각)."""
+        class Clock(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls.fromisoformat(f"{utc}+00:00").astimezone(tz)
+
+        with (
+            patch.object(weather, "datetime", Clock),
+            patch.object(weather, "get_json", return_value={}) as get_json,
+            patch.dict(os.environ, KMA_SERVICE_KEY="시험"),
+        ):
+            weather.fetch_weather(60, 127)
+        params = next(call.args[1] for call in get_json.call_args_list if "getUltraSrtNcst" in call.args[0])
+        return params["base_date"], params["base_time"]
+
+    def test_observation_is_asked_in_korean_time(self):
+        self.assertEqual(self.asked("2026-10-02T03:50"), ("20261002", "1200"))
+
+    def test_observation_not_published_yet(self):
+        """정시 관측값이 아직 올라오지 않은 시간에는 한 시간 전 값을 묻는다."""
+        self.assertEqual(self.asked("2026-10-02T03:10"), ("20261002", "1100"))
+        self.assertEqual(self.asked("2026-10-01T15:10"), ("20261001", "2300"))

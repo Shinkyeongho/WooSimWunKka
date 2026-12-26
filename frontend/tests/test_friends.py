@@ -1,4 +1,6 @@
 """친구: 찾기, 요청, 승인, 한마디."""
+import datetime as dt
+
 from django.urls import reverse
 
 from frontend.models import FriendNote, FriendRequest, Friendship
@@ -50,3 +52,8 @@ class FriendTests(MemberTestCase):
             FriendNote.objects.create(author=author, text=text)
         notes = self.client.get(reverse("friend_notes_api")).json()["notes"]
         self.assertEqual({note["text"] for note in notes}, {"내 글", "친구 글"})
+
+    def test_note_time_is_korean_time(self):
+        note = FriendNote.objects.create(author=self.me, text="아침 운동")
+        FriendNote.objects.filter(pk=note.pk).update(created_at=dt.datetime(2026, 10, 1, 22, 30, tzinfo=dt.timezone.utc))
+        self.assertEqual(self.client.get(reverse("friend_notes_api")).json()["notes"][0]["time"], "07:30")
