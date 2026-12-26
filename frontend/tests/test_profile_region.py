@@ -1,12 +1,13 @@
 import json
 
-from django.test import Client, TestCase, override_settings
+from django.test import Client, TestCase, override_settings, tag
 from django.urls import reverse
 
 from frontend.demo.forms import ProfileStartForm
 from frontend.demo.profile import PROFILE_SESSION_KEY
 
 
+@tag("profile_demo")
 @override_settings(DEBUG=True)
 class ProfileRegionTests(TestCase):
     def save_profile(self, city="서울특별시", age_group="20s"):
